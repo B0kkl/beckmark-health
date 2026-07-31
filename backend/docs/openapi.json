@@ -1,0 +1,4712 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Beckmark Health API",
+    "description": "Connected visit, role-based clinical, prescription, partial pharmacy dispensing, inventory and health passport API.",
+    "version": "0.3.0"
+  },
+  "paths": {
+    "/api/v1/live": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Live",
+        "operationId": "live_api_v1_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Live Api V1 Live Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ready": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Ready",
+        "operationId": "ready_api_v1_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Ready Api V1 Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/token": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Oauth Token",
+        "operationId": "oauth_token_api_v1_auth_token_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_oauth_token_api_v1_auth_token_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSummary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/facilities": {
+      "get": {
+        "tags": [
+          "Facilities"
+        ],
+        "summary": "List Facilities",
+        "operationId": "list_facilities_api_v1_facilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Facilities Api V1 Facilities Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients": {
+      "post": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Create Patient",
+        "operationId": "create_patient_api_v1_patients_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "List Patients",
+        "operationId": "list_patients_api_v1_patients_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientSummary"
+                  },
+                  "title": "Response List Patients Api V1 Patients Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/me": {
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "My Patient Record",
+        "operationId": "my_patient_record_api_v1_patients_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{public_id}": {
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Get Patient",
+        "operationId": "get_patient_api_v1_patients__public_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/doctors": {
+      "get": {
+        "tags": [
+          "Staff directory"
+        ],
+        "summary": "List Doctors",
+        "operationId": "list_doctors_api_v1_staff_doctors_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Doctors Api V1 Staff Doctors Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/visits": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Open Visit",
+        "operationId": "open_visit_api_v1_visits_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "List Visits",
+        "operationId": "list_visits_api_v1_visits_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_public_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VisitSummaryOut"
+                  },
+                  "title": "Response List Visits Api V1 Visits Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}": {
+      "get": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Get Visit",
+        "operationId": "get_visit_api_v1_visits__visit_public_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/claim-nursing": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Claim Nursing Visit",
+        "operationId": "claim_nursing_visit_api_v1_visits__visit_public_id__claim_nursing_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/nursing-records": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Add Nursing Record",
+        "operationId": "add_nursing_record_api_v1_visits__visit_public_id__nursing_records_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NursingRecordCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/extra-test-requests": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Request Extra Test",
+        "operationId": "request_extra_test_api_v1_visits__visit_public_id__extra_test_requests_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtraTestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/test-orders/{order_public_id}/approve": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Approve Extra Test",
+        "operationId": "approve_extra_test_api_v1_visits__visit_public_id__test_orders__order_public_id__approve_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          },
+          {
+            "name": "order_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestApprovalDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/test-orders/{order_public_id}/reject": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Reject Extra Test",
+        "operationId": "reject_extra_test_api_v1_visits__visit_public_id__test_orders__order_public_id__reject_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          },
+          {
+            "name": "order_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestApprovalDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/test-orders/{order_public_id}/result": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Record Test Result",
+        "operationId": "record_test_result_api_v1_visits__visit_public_id__test_orders__order_public_id__result_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          },
+          {
+            "name": "order_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestResultCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/results-ready": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Mark Results Ready",
+        "operationId": "mark_results_ready_api_v1_visits__visit_public_id__results_ready_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/return-to-doctor": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Return Visit To Doctor",
+        "operationId": "return_visit_to_doctor_api_v1_visits__visit_public_id__return_to_doctor_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/doctor-review": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Doctor Review",
+        "operationId": "doctor_review_api_v1_visits__visit_public_id__doctor_review_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorReviewCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/transfer": {
+      "post": {
+        "tags": [
+          "Connected patient visits"
+        ],
+        "summary": "Transfer Visit",
+        "operationId": "transfer_visit_api_v1_visits__visit_public_id__transfer_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patient_public_id}/clinical-records": {
+      "post": {
+        "tags": [
+          "Clinical records"
+        ],
+        "summary": "Create Clinical Record",
+        "operationId": "create_clinical_record_api_v1_patients__patient_public_id__clinical_records_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClinicalRecordCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalRecordOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/emergency-access": {
+      "post": {
+        "tags": [
+          "Emergency access"
+        ],
+        "summary": "Emergency Access",
+        "operationId": "emergency_access_api_v1_emergency_access_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmergencyAccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencySummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/visits/{visit_public_id}/prescriptions": {
+      "post": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "summary": "Create Visit Prescription",
+        "operationId": "create_visit_prescription_api_v1_visits__visit_public_id__prescriptions_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "visit_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Visit Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescriptionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patient_public_id}/prescriptions": {
+      "post": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "summary": "Create Legacy Prescription",
+        "description": "Backward-compatible endpoint. New clinical work should use a connected visit.",
+        "operationId": "create_legacy_prescription_api_v1_patients__patient_public_id__prescriptions_post",
+        "deprecated": true,
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescriptionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "summary": "List Patient Prescriptions",
+        "operationId": "list_patient_prescriptions_api_v1_patients__patient_public_id__prescriptions_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrescriptionOut"
+                  },
+                  "title": "Response List Patient Prescriptions Api V1 Patients  Patient Public Id  Prescriptions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/search": {
+      "get": {
+        "tags": [
+          "Pharmacy"
+        ],
+        "summary": "Search Patient For Pharmacy",
+        "operationId": "search_patient_for_pharmacy_api_v1_pharmacy_search_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 180,
+              "title": "Identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacySearchResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/queue": {
+      "get": {
+        "tags": [
+          "Pharmacy"
+        ],
+        "summary": "List Pending Pharmacy Queue",
+        "description": "Return only unresolved prescriptions for the pharmacist's facility, oldest first.",
+        "operationId": "list_pending_pharmacy_queue_api_v1_pharmacy_queue_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PharmacyQueueEntry"
+                  },
+                  "type": "array",
+                  "title": "Response List Pending Pharmacy Queue Api V1 Pharmacy Queue Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/pharmacy/prescriptions/{prescription_public_id}/dispense": {
+      "post": {
+        "tags": [
+          "Pharmacy"
+        ],
+        "summary": "Dispense",
+        "operationId": "dispense_api_v1_pharmacy_prescriptions__prescription_public_id__dispense_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "prescription_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prescription Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispenseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/prescriptions/{prescription_public_id}/unavailable": {
+      "post": {
+        "tags": [
+          "Pharmacy"
+        ],
+        "summary": "Mark Unavailable",
+        "operationId": "mark_unavailable_api_v1_pharmacy_prescriptions__prescription_public_id__unavailable_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "prescription_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prescription Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnavailableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Mark Unavailable Api V1 Pharmacy Prescriptions  Prescription Public Id  Unavailable Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/receipts": {
+      "get": {
+        "tags": [
+          "Pharmacy"
+        ],
+        "summary": "List Receipts",
+        "operationId": "list_receipts_api_v1_pharmacy_receipts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReceiptOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Receipts Api V1 Pharmacy Receipts Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/pharmacy/receipts/{receipt_public_id}": {
+      "get": {
+        "tags": [
+          "Pharmacy"
+        ],
+        "summary": "Get Receipt",
+        "operationId": "get_receipt_api_v1_pharmacy_receipts__receipt_public_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt_public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "List Inventory",
+        "operationId": "list_inventory_api_v1_inventory_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InventoryItemOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Inventory Api V1 Inventory Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventory/{public_id}/restock": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Restock Inventory",
+        "operationId": "restock_inventory_api_v1_inventory__public_id__restock_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryRestockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/{public_id}/price": {
+      "patch": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Update Price",
+        "operationId": "update_price_api_v1_inventory__public_id__price_patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryPriceUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medicines": {
+      "get": {
+        "tags": [
+          "Medicine catalogue"
+        ],
+        "summary": "List Medicines",
+        "description": "Return active medicine records for the signed-in staff member's facility.\n\nDoctors use the catalogue to create inventory-linked prescriptions. Pharmacists\nuse the same identifiers when reconciling prescription items with stock.",
+        "operationId": "list_medicines_api_v1_medicines_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MedicineCatalogItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Medicines Api V1 Medicines Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/appointments": {
+      "get": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "List Appointments",
+        "operationId": "list_appointments_api_v1_appointments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppointmentOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Appointments Api V1 Appointments Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Create Appointment",
+        "operationId": "create_appointment_api_v1_appointments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/appointments/{public_id}/approve": {
+      "post": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Approve Appointment",
+        "operationId": "approve_appointment_api_v1_appointments__public_id__approve_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/{public_id}/reject": {
+      "post": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Reject Appointment",
+        "operationId": "reject_appointment_api_v1_appointments__public_id__reject_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passports/request": {
+      "post": {
+        "tags": [
+          "Health passports"
+        ],
+        "summary": "Request Passport",
+        "operationId": "request_passport_api_v1_passports_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/passports": {
+      "get": {
+        "tags": [
+          "Health passports"
+        ],
+        "summary": "List Passports",
+        "operationId": "list_passports_api_v1_passports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PassportOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Passports Api V1 Passports Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/passports/{public_id}/issue": {
+      "post": {
+        "tags": [
+          "Health passports"
+        ],
+        "summary": "Issue Passport",
+        "operationId": "issue_passport_api_v1_passports__public_id__issue_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "List Audit Events",
+        "operationId": "list_audit_events_api_v1_audit_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEventOut"
+                  },
+                  "title": "Response List Audit Events Api V1 Audit Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Root  Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AppointmentCreate": {
+        "properties": {
+          "requested_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Requested Date"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Reason"
+          },
+          "urgent": {
+            "type": "boolean",
+            "title": "Urgent",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "requested_date",
+          "reason"
+        ],
+        "title": "AppointmentCreate"
+      },
+      "AppointmentDecision": {
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "title": "AppointmentDecision"
+      },
+      "AppointmentOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "requested_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Requested Date"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppointmentStatus"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "patient_public_id": {
+            "type": "string",
+            "title": "Patient Public Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "assigned_doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Doctor Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "requested_date",
+          "reason",
+          "status",
+          "approved_at",
+          "created_at",
+          "patient_public_id",
+          "patient_name",
+          "assigned_doctor_name"
+        ],
+        "title": "AppointmentOut"
+      },
+      "AppointmentStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "urgent",
+          "approved",
+          "rejected",
+          "completed"
+        ],
+        "title": "AppointmentStatus"
+      },
+      "AuditEventOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "actor_role": {
+            "type": "string",
+            "title": "Actor Role"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "event_data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Event Data"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "actor_role",
+          "action",
+          "detail",
+          "event_data",
+          "created_at"
+        ],
+        "title": "AuditEventOut"
+      },
+      "Body_oauth_token_api_v1_auth_token_post": {
+        "properties": {
+          "grant_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^password$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_oauth_token_api_v1_auth_token_post"
+      },
+      "ClinicalRecordCreate": {
+        "properties": {
+          "record_type": {
+            "$ref": "#/components/schemas/RecordType"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "details": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Details"
+          },
+          "result_status": {
+            "$ref": "#/components/schemas/ResultStatus",
+            "default": "not_applicable"
+          },
+          "attachment_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 180
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachment Reference"
+          },
+          "structured_data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Structured Data"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_type",
+          "title",
+          "details"
+        ],
+        "title": "ClinicalRecordCreate"
+      },
+      "ClinicalRecordOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "visit_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visit Public Id"
+          },
+          "record_type": {
+            "$ref": "#/components/schemas/RecordType"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "details": {
+            "type": "string",
+            "title": "Details"
+          },
+          "result_status": {
+            "$ref": "#/components/schemas/ResultStatus"
+          },
+          "attachment_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachment Reference"
+          },
+          "structured_data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Structured Data"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "record_type",
+          "title",
+          "details",
+          "result_status",
+          "attachment_reference",
+          "occurred_at",
+          "created_at",
+          "author"
+        ],
+        "title": "ClinicalRecordOut"
+      },
+      "DispenseLineRequest": {
+        "properties": {
+          "prescription_item_public_id": {
+            "type": "string",
+            "title": "Prescription Item Public Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prescription_item_public_id",
+          "quantity"
+        ],
+        "title": "DispenseLineRequest"
+      },
+      "DispenseRequest": {
+        "properties": {
+          "payment_method": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Payment Method"
+          },
+          "dispensing_fee": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Dispensing Fee",
+            "default": "0.00"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DispenseLineRequest"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payment_method"
+        ],
+        "title": "DispenseRequest"
+      },
+      "DoctorReviewCreate": {
+        "properties": {
+          "final_diagnosis": {
+            "type": "string",
+            "maxLength": 250,
+            "minLength": 2,
+            "title": "Final Diagnosis"
+          },
+          "clinical_findings": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Clinical Findings"
+          },
+          "treatment_plan": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Treatment Plan"
+          },
+          "follow_up": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up"
+          }
+        },
+        "type": "object",
+        "required": [
+          "final_diagnosis",
+          "clinical_findings",
+          "treatment_plan"
+        ],
+        "title": "DoctorReviewCreate"
+      },
+      "DoctorTransferRequest": {
+        "properties": {
+          "target_doctor_public_id": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 2,
+            "title": "Target Doctor Public Id"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_doctor_public_id",
+          "reason"
+        ],
+        "title": "DoctorTransferRequest"
+      },
+      "EmergencyAccessRequest": {
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Identifier"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Category"
+          },
+          "justification": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Justification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identifier",
+          "category",
+          "justification"
+        ],
+        "title": "EmergencyAccessRequest"
+      },
+      "EmergencySummary": {
+        "properties": {
+          "patient_public_id": {
+            "type": "string",
+            "title": "Patient Public Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "blood_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blood Type"
+          },
+          "allergies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allergies"
+          },
+          "current_medications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Current Medications"
+          },
+          "chronic_conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Chronic Conditions"
+          },
+          "last_diagnosis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Diagnosis"
+          },
+          "emergency_contact": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Contact"
+          },
+          "accessed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Accessed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_public_id",
+          "full_name",
+          "blood_type",
+          "allergies",
+          "current_medications",
+          "chronic_conditions",
+          "last_diagnosis",
+          "emergency_contact",
+          "accessed_at"
+        ],
+        "title": "EmergencySummary"
+      },
+      "ExtraTestRequest": {
+        "properties": {
+          "order_type": {
+            "$ref": "#/components/schemas/TestOrderType"
+          },
+          "test_name": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Test Name"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_type",
+          "test_name",
+          "reason"
+        ],
+        "title": "ExtraTestRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InventoryItemOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "stock": {
+            "type": "integer",
+            "title": "Stock"
+          },
+          "reorder_level": {
+            "type": "integer",
+            "title": "Reorder Level"
+          },
+          "unit_price": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Unit Price"
+          },
+          "facility_id": {
+            "type": "integer",
+            "title": "Facility Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "name",
+          "unit",
+          "stock",
+          "reorder_level",
+          "unit_price",
+          "facility_id"
+        ],
+        "title": "InventoryItemOut"
+      },
+      "InventoryPriceUpdate": {
+        "properties": {
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_price"
+        ],
+        "title": "InventoryPriceUpdate"
+      },
+      "InventoryRestockRequest": {
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quantity"
+        ],
+        "title": "InventoryRestockRequest"
+      },
+      "LoginRequest": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "LoginRequest"
+      },
+      "MedicineCatalogItem": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "stock": {
+            "type": "integer",
+            "title": "Stock"
+          },
+          "unit_price": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Unit Price"
+          },
+          "facility_id": {
+            "type": "integer",
+            "title": "Facility Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "name",
+          "unit",
+          "stock",
+          "unit_price",
+          "facility_id"
+        ],
+        "title": "MedicineCatalogItem"
+      },
+      "NursingRecordCreate": {
+        "properties": {
+          "record_type": {
+            "$ref": "#/components/schemas/RecordType"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "details": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Details"
+          },
+          "result_status": {
+            "$ref": "#/components/schemas/ResultStatus",
+            "default": "not_applicable"
+          },
+          "attachment_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 180
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachment Reference"
+          },
+          "structured_data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Structured Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_type",
+          "title",
+          "details"
+        ],
+        "title": "NursingRecordCreate"
+      },
+      "PassportOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "patient_public_id": {
+            "type": "string",
+            "title": "Patient Public Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PassportStatus"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          },
+          "requested_by_name": {
+            "type": "string",
+            "title": "Requested By Name"
+          },
+          "issued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued At"
+          },
+          "issued_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued By Name"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "verification_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "patient_public_id",
+          "status",
+          "requested_at",
+          "requested_by_name",
+          "issued_at",
+          "issued_by_name",
+          "expires_at",
+          "verification_code"
+        ],
+        "title": "PassportOut"
+      },
+      "PassportRequest": {
+        "properties": {
+          "patient_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Public Id"
+          }
+        },
+        "type": "object",
+        "title": "PassportRequest"
+      },
+      "PassportStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "requested",
+          "issued",
+          "expired"
+        ],
+        "title": "PassportStatus"
+      },
+      "PatientCreate": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Full Name"
+          },
+          "national_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "National Id"
+          },
+          "birthday": {
+            "type": "string",
+            "format": "date",
+            "title": "Birthday"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 5,
+            "title": "Phone"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Username"
+          },
+          "temporary_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Temporary Password"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          },
+          "blood_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blood Type"
+          },
+          "emergency_contact": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 220
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Contact"
+          },
+          "allergies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allergies"
+          },
+          "chronic_conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Chronic Conditions"
+          },
+          "current_medications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Current Medications"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "national_id",
+          "birthday",
+          "phone",
+          "username",
+          "temporary_password"
+        ],
+        "title": "PatientCreate"
+      },
+      "PatientDetail": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "national_id": {
+            "type": "string",
+            "title": "National Id"
+          },
+          "birthday": {
+            "type": "string",
+            "format": "date",
+            "title": "Birthday"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          },
+          "blood_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blood Type"
+          },
+          "emergency_contact": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Contact"
+          },
+          "allergies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allergies"
+          },
+          "chronic_conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Chronic Conditions"
+          },
+          "current_medications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Current Medications"
+          },
+          "last_diagnosis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Diagnosis"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalRecordOut"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "prescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionOut"
+            },
+            "type": "array",
+            "title": "Prescriptions"
+          },
+          "visits": {
+            "items": {
+              "$ref": "#/components/schemas/VisitSummaryOut"
+            },
+            "type": "array",
+            "title": "Visits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "full_name",
+          "national_id",
+          "birthday",
+          "phone",
+          "facility_id",
+          "blood_type",
+          "emergency_contact",
+          "allergies",
+          "chronic_conditions",
+          "current_medications",
+          "last_diagnosis"
+        ],
+        "title": "PatientDetail"
+      },
+      "PatientSummary": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "national_id": {
+            "type": "string",
+            "title": "National Id"
+          },
+          "birthday": {
+            "type": "string",
+            "format": "date",
+            "title": "Birthday"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "full_name",
+          "national_id",
+          "birthday",
+          "phone",
+          "facility_id"
+        ],
+        "title": "PatientSummary"
+      },
+      "PharmacyPatientSummary": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "national_id": {
+            "type": "string",
+            "title": "National Id"
+          },
+          "birthday": {
+            "type": "string",
+            "format": "date",
+            "title": "Birthday"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "full_name",
+          "national_id",
+          "birthday"
+        ],
+        "title": "PharmacyPatientSummary"
+      },
+      "PharmacyQueueEntry": {
+        "properties": {
+          "patient": {
+            "$ref": "#/components/schemas/PharmacyPatientSummary"
+          },
+          "prescription": {
+            "$ref": "#/components/schemas/PrescriptionOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient",
+          "prescription"
+        ],
+        "title": "PharmacyQueueEntry"
+      },
+      "PharmacySearchResult": {
+        "properties": {
+          "patient": {
+            "$ref": "#/components/schemas/PharmacyPatientSummary"
+          },
+          "prescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionOut"
+            },
+            "type": "array",
+            "title": "Prescriptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient",
+          "prescriptions"
+        ],
+        "title": "PharmacySearchResult"
+      },
+      "PrescriptionCreate": {
+        "properties": {
+          "diagnosis": {
+            "type": "string",
+            "maxLength": 250,
+            "minLength": 2,
+            "title": "Diagnosis"
+          },
+          "clinical_note": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Clinical Note"
+          },
+          "follow_up": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemCreate"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "diagnosis",
+          "clinical_note",
+          "items"
+        ],
+        "title": "PrescriptionCreate"
+      },
+      "PrescriptionItemCreate": {
+        "properties": {
+          "inventory_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inventory Public Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Medicine Name"
+          },
+          "dosage": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Dosage"
+          },
+          "frequency": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Frequency"
+          },
+          "duration": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Duration"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicine_name",
+          "dosage",
+          "frequency",
+          "duration",
+          "quantity"
+        ],
+        "title": "PrescriptionItemCreate"
+      },
+      "PrescriptionItemOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "dosage": {
+            "type": "string",
+            "title": "Dosage"
+          },
+          "frequency": {
+            "type": "string",
+            "title": "Frequency"
+          },
+          "duration": {
+            "type": "string",
+            "title": "Duration"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "quantity_dispensed": {
+            "type": "integer",
+            "title": "Quantity Dispensed"
+          },
+          "quantity_remaining": {
+            "type": "integer",
+            "title": "Quantity Remaining"
+          },
+          "quantity_pending": {
+            "type": "integer",
+            "title": "Quantity Pending"
+          },
+          "quantity_external": {
+            "type": "integer",
+            "title": "Quantity External"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PrescriptionItemStatus"
+          },
+          "unavailable_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Note"
+          },
+          "unavailable_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable At"
+          },
+          "inventory_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inventory Public Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "medicine_name",
+          "dosage",
+          "frequency",
+          "duration",
+          "quantity",
+          "quantity_dispensed",
+          "quantity_remaining",
+          "quantity_pending",
+          "quantity_external",
+          "status",
+          "unavailable_note",
+          "unavailable_at"
+        ],
+        "title": "PrescriptionItemOut"
+      },
+      "PrescriptionItemStatus": {
+        "type": "string",
+        "enum": [
+          "awaiting_pharmacy",
+          "partially_dispensed",
+          "dispensed",
+          "patient_advised_external"
+        ],
+        "title": "PrescriptionItemStatus"
+      },
+      "PrescriptionOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "visit_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visit Public Id"
+          },
+          "diagnosis": {
+            "type": "string",
+            "title": "Diagnosis"
+          },
+          "clinical_note": {
+            "type": "string",
+            "title": "Clinical Note"
+          },
+          "follow_up": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PrescriptionStatus"
+          },
+          "status_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "dispensed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispensed At"
+          },
+          "unavailable_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable At"
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "receipt_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Public Id"
+          },
+          "receipt_public_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Receipt Public Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "diagnosis",
+          "clinical_note",
+          "follow_up",
+          "status",
+          "status_note",
+          "created_at",
+          "dispensed_at",
+          "unavailable_at",
+          "doctor",
+          "items"
+        ],
+        "title": "PrescriptionOut"
+      },
+      "PrescriptionStatus": {
+        "type": "string",
+        "enum": [
+          "awaiting_pharmacy",
+          "partially_dispensed",
+          "paid_and_dispensed",
+          "completed",
+          "hospital_stock_unavailable"
+        ],
+        "title": "PrescriptionStatus"
+      },
+      "ReceiptItemOut": {
+        "properties": {
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Unit Price"
+          },
+          "line_total": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Line Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicine_name",
+          "quantity",
+          "unit_price",
+          "line_total"
+        ],
+        "title": "ReceiptItemOut"
+      },
+      "ReceiptOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "payment_method": {
+            "type": "string",
+            "title": "Payment Method"
+          },
+          "medicine_subtotal": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Medicine Subtotal"
+          },
+          "dispensing_fee": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Dispensing Fee"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total"
+          },
+          "paid_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Paid At"
+          },
+          "pharmacist": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "prescription_public_id": {
+            "type": "string",
+            "title": "Prescription Public Id"
+          },
+          "patient_public_id": {
+            "type": "string",
+            "title": "Patient Public Id"
+          },
+          "visit_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visit Public Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "payment_method",
+          "medicine_subtotal",
+          "dispensing_fee",
+          "total",
+          "paid_at",
+          "pharmacist",
+          "items",
+          "prescription_public_id",
+          "patient_public_id"
+        ],
+        "title": "ReceiptOut"
+      },
+      "RecordType": {
+        "type": "string",
+        "enum": [
+          "intake",
+          "lab_test",
+          "imaging",
+          "procedure",
+          "diagnosis",
+          "treatment_plan"
+        ],
+        "title": "RecordType"
+      },
+      "ResultStatus": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "abnormal",
+          "critical",
+          "pending",
+          "not_applicable"
+        ],
+        "title": "ResultStatus"
+      },
+      "TestApprovalDecision": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "TestApprovalDecision"
+      },
+      "TestOrderCreate": {
+        "properties": {
+          "order_type": {
+            "$ref": "#/components/schemas/TestOrderType"
+          },
+          "test_name": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Test Name"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_type",
+          "test_name"
+        ],
+        "title": "TestOrderCreate"
+      },
+      "TestOrderOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "order_type": {
+            "$ref": "#/components/schemas/TestOrderType"
+          },
+          "test_name": {
+            "type": "string",
+            "title": "Test Name"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TestOrderStatus"
+          },
+          "requested_by": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "approved_by_doctor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "performed_by_nurse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approval_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Note"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "result_status": {
+            "$ref": "#/components/schemas/ResultStatus"
+          },
+          "attachment_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachment Reference"
+          },
+          "nurse_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nurse Notes"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "order_type",
+          "test_name",
+          "instructions",
+          "status",
+          "requested_by",
+          "approved_by_doctor",
+          "performed_by_nurse",
+          "approval_note",
+          "result",
+          "result_status",
+          "attachment_reference",
+          "nurse_notes",
+          "requested_at",
+          "approved_at",
+          "completed_at"
+        ],
+        "title": "TestOrderOut"
+      },
+      "TestOrderStatus": {
+        "type": "string",
+        "enum": [
+          "pending_approval",
+          "ordered",
+          "in_progress",
+          "resulted",
+          "rejected",
+          "cancelled"
+        ],
+        "title": "TestOrderStatus"
+      },
+      "TestOrderType": {
+        "type": "string",
+        "enum": [
+          "vitals",
+          "lab_test",
+          "imaging",
+          "procedure",
+          "other"
+        ],
+        "title": "TestOrderType"
+      },
+      "TestResultCreate": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Result"
+          },
+          "result_status": {
+            "$ref": "#/components/schemas/ResultStatus"
+          },
+          "attachment_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 180
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachment Reference"
+          },
+          "nurse_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nurse Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result",
+          "result_status"
+        ],
+        "title": "TestResultCreate"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in",
+          "user"
+        ],
+        "title": "TokenResponse"
+      },
+      "UnavailableRequest": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Note",
+            "default": "Patient advised to purchase externally"
+          },
+          "item_public_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Item Public Ids"
+          }
+        },
+        "type": "object",
+        "title": "UnavailableRequest"
+      },
+      "UserRole": {
+        "type": "string",
+        "enum": [
+          "patient",
+          "nurse",
+          "doctor",
+          "pharmacist",
+          "admin"
+        ],
+        "title": "UserRole"
+      },
+      "UserSummary": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "username",
+          "full_name",
+          "role",
+          "facility_id"
+        ],
+        "title": "UserSummary"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VisitCreate": {
+        "properties": {
+          "patient_public_id": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 2,
+            "title": "Patient Public Id"
+          },
+          "chief_complaint": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Chief Complaint"
+          },
+          "symptoms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Symptoms"
+          },
+          "initial_assessment": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Initial Assessment"
+          },
+          "nurse_instructions": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Nurse Instructions"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/TestOrderCreate"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_public_id",
+          "chief_complaint",
+          "initial_assessment",
+          "nurse_instructions"
+        ],
+        "title": "VisitCreate"
+      },
+      "VisitDetailOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "patient_public_id": {
+            "type": "string",
+            "title": "Patient Public Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "facility_id": {
+            "type": "integer",
+            "title": "Facility Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VisitStatus"
+          },
+          "chief_complaint": {
+            "type": "string",
+            "title": "Chief Complaint"
+          },
+          "assigned_doctor": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "assigned_nurse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opened At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "symptoms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Symptoms"
+          },
+          "initial_assessment": {
+            "type": "string",
+            "title": "Initial Assessment"
+          },
+          "nurse_instructions": {
+            "type": "string",
+            "title": "Nurse Instructions"
+          },
+          "final_diagnosis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Diagnosis"
+          },
+          "clinical_findings": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinical Findings"
+          },
+          "treatment_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Treatment Plan"
+          },
+          "follow_up": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up"
+          },
+          "transfer_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transfer Note"
+          },
+          "sent_to_nurse_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent To Nurse At"
+          },
+          "returned_to_doctor_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returned To Doctor At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "opened_by_doctor": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "test_orders": {
+            "items": {
+              "$ref": "#/components/schemas/TestOrderOut"
+            },
+            "type": "array",
+            "title": "Test Orders"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalRecordOut"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "prescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionOut"
+            },
+            "type": "array",
+            "title": "Prescriptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "patient_public_id",
+          "patient_name",
+          "facility_id",
+          "status",
+          "chief_complaint",
+          "assigned_doctor",
+          "assigned_nurse",
+          "opened_at",
+          "updated_at",
+          "symptoms",
+          "initial_assessment",
+          "nurse_instructions",
+          "final_diagnosis",
+          "clinical_findings",
+          "treatment_plan",
+          "follow_up",
+          "transfer_note",
+          "sent_to_nurse_at",
+          "returned_to_doctor_at",
+          "completed_at",
+          "opened_by_doctor"
+        ],
+        "title": "VisitDetailOut"
+      },
+      "VisitStatus": {
+        "type": "string",
+        "enum": [
+          "opened_by_doctor",
+          "sent_to_nurse",
+          "nursing_in_progress",
+          "awaiting_extra_test_approval",
+          "results_ready",
+          "returned_to_doctor",
+          "doctor_review",
+          "awaiting_pharmacy",
+          "partially_dispensed",
+          "completed",
+          "referred"
+        ],
+        "title": "VisitStatus"
+      },
+      "VisitSummaryOut": {
+        "properties": {
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "patient_public_id": {
+            "type": "string",
+            "title": "Patient Public Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "facility_id": {
+            "type": "integer",
+            "title": "Facility Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VisitStatus"
+          },
+          "chief_complaint": {
+            "type": "string",
+            "title": "Chief Complaint"
+          },
+          "assigned_doctor": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "assigned_nurse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opened At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_id",
+          "patient_public_id",
+          "patient_name",
+          "facility_id",
+          "status",
+          "chief_complaint",
+          "assigned_doctor",
+          "assigned_nurse",
+          "opened_at",
+          "updated_at"
+        ],
+        "title": "VisitSummaryOut"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "type": "oauth2",
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/api/v1/auth/token"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+# Python
+backend/.venv/
+.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables and secrets
+.env
+backend/.env
+frontend/.env
+*.env.local
+
+# Keep examples
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups and runtime files
+backups/
+backend/backups/
+*.before-*
+*.log
+
+# Deployment and editor files
+.vercel/
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Download packages
+*.zip
+
+# Temporary patch and generated files
+.patch-backups/
+_doctor-ui-v8/
+apply-doctor-ui-simplification.ps1
+apply-finished-status.ps1
+fix-finished-status-syntax.ps1
+beckmark-health-passport-*.pdf
+Malawi_Verified_Services_Investor_Pitch_Deck.pptx
+
+viral-referral.png

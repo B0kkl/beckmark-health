@@ -1,0 +1,24 @@
+{
+  "name": "Beckmark Health Clinical Workflow",
+  "short_name": "Beckmark Health",
+  "description": "Simplified nurse workflow, connected visits and pharmacy waiting queue using synthetic data.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EDF2F7",
+  "theme_color": "#1466B0",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
