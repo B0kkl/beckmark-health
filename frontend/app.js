@@ -1503,10 +1503,15 @@ async function handleStaffCreate(event) {
       professional_registration_number: String(
         fd.get("professional_registration_number") || ""
       ).trim() || null,
-      is_facility_admin: fd.get("is_facility_admin") === "on",
+      is_facility_admin:
+        String(fd.get("role") || "") === "doctor"
+        && fd.get("is_facility_admin") === "on",
     });
     cache.staff = await apiFetch("/staff");
     form.reset();
+    document
+      .getElementById("newStaffRole")
+      ?.dispatchEvent(new Event("change"));
     toast("Staff account created. Share the temporary password privately.");
   });
 }
@@ -1560,10 +1565,20 @@ bindEvents = function bindFacilityStaffEvents() {
   if (staffRole && adminChoice) {
     const syncAdminChoice = () => {
       const doctorSelected = staffRole.value === "doctor";
+      const checkbox = adminChoice.querySelector("input");
+
       adminChoice.hidden = !doctorSelected;
-      if (!doctorSelected) {
-        const checkbox = adminChoice.querySelector("input");
-        if (checkbox) checkbox.checked = false;
+      adminChoice.setAttribute(
+        "aria-hidden",
+        doctorSelected ? "false" : "true",
+      );
+
+      if (checkbox) {
+        checkbox.disabled = !doctorSelected;
+
+        if (!doctorSelected) {
+          checkbox.checked = false;
+        }
       }
     };
     staffRole.addEventListener("change", syncAdminChoice);
@@ -1630,6 +1645,119 @@ bindEvents = function bindFacilityStaffEvents() {
       });
     });
   });
+};
+
+
+
+/* BECKMARK_STAFF_ERROR_UX_V1 */
+
+function beckmarkFirstApiMessage(payload) {
+  if (!payload) return "";
+
+  if (typeof payload === "string") {
+    const trimmed = payload.trim();
+
+    if (!trimmed) return "";
+
+    if (
+      (trimmed.startsWith("{") && trimmed.endsWith("}"))
+      || (trimmed.startsWith("[") && trimmed.endsWith("]"))
+    ) {
+      try {
+        return beckmarkFirstApiMessage(JSON.parse(trimmed));
+      } catch (_) {
+        return trimmed;
+      }
+    }
+
+    return trimmed;
+  }
+
+  if (Array.isArray(payload)) {
+    for (const item of payload) {
+      const message = beckmarkFirstApiMessage(item);
+      if (message) return message;
+    }
+    return "";
+  }
+
+  if (typeof payload === "object") {
+    return (
+      beckmarkFirstApiMessage(payload.detail)
+      || beckmarkFirstApiMessage(payload.message)
+      || beckmarkFirstApiMessage(payload.msg)
+      || beckmarkFirstApiMessage(payload.error)
+      || ""
+    );
+  }
+
+  return String(payload);
+}
+
+function beckmarkFriendlyApiMessage(error) {
+  const raw = beckmarkFirstApiMessage(
+    error?.message || error || "The request could not be completed."
+  );
+
+  const knownMessages = [
+    {
+      pattern:
+        /facility administrator permission can only be given to a doctor/i,
+      message:
+        "Facility administrator access can only be assigned to a Doctor. Choose Doctor or turn off Facility administrator.",
+    },
+    {
+      pattern: /username is already in use/i,
+      message:
+        "That username is already in use. Enter a different username.",
+    },
+    {
+      pattern: /temporary_password.*at least 8|at least 8 characters/i,
+      message:
+        "The temporary password must contain at least 8 characters.",
+    },
+    {
+      pattern: /staff member not found/i,
+      message:
+        "That staff account could not be found in this facility.",
+    },
+    {
+      pattern: /facility administrator permission is required/i,
+      message:
+        "You do not have permission to manage this facility.",
+    },
+    {
+      pattern: /incorrect username or password/i,
+      message:
+        "The username or password is incorrect.",
+    },
+  ];
+
+  const matched = knownMessages.find(({ pattern }) =>
+    pattern.test(raw)
+  );
+
+  if (matched) return matched.message;
+
+  if (
+    !raw
+    || raw === "[object Object]"
+    || raw.length > 240
+  ) {
+    return "The request could not be completed. Check the information and try again.";
+  }
+
+  return raw;
+}
+
+const beckmarkApiJsonBeforeFriendlyErrors = apiJson;
+
+apiJson = async function beckmarkApiJsonWithFriendlyErrors(...args) {
+  try {
+    return await beckmarkApiJsonBeforeFriendlyErrors(...args);
+  } catch (error) {
+    throw new Error(beckmarkFriendlyApiMessage(error));
+  }
 };
 
 

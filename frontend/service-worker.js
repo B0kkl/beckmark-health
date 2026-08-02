@@ -1,4 +1,4 @@
-const CACHE_NAME = "beckmark-health-v12-facility-staff";
+const CACHE_NAME = "beckmark-health-v13-staff-error-ux";
 
 const STATIC_ASSETS = [
   "./",
