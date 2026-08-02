@@ -1,4 +1,4 @@
-const CACHE_NAME = "beckmark-health-v8-doctor-ui";
+const CACHE_NAME = "beckmark-health-v9-production-config";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -27,6 +27,10 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
+  // Always fetch deployment configuration from the network.
+  if (url.pathname.endsWith("/config.js")) {
+    return;
+  }
   // Never cache API responses, authenticated requests, or cross-origin data.
   if (request.method !== "GET" || url.origin !== self.location.origin || request.headers.has("Authorization")) {
     return;

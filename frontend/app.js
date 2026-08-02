@@ -3,7 +3,10 @@
 const API_URL_KEY = "beckmark_api_base_url";
 const TOKEN_KEY = "beckmark_access_token";
 const SESSION_KEY = "beckmark_session_user";
-const DEFAULT_API_URL = "http://127.0.0.1:8000/api/v1";
+const DEFAULT_API_URL = (
+  window.BECKMARK_CONFIG?.API_BASE_URL
+  || "http://127.0.0.1:8000/api/v1"
+).replace(/\/$/, "");
 
 let apiBaseUrl = localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL;
 let token = localStorage.getItem(TOKEN_KEY) || "";
