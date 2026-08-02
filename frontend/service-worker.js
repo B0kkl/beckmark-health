@@ -1,8 +1,9 @@
-const CACHE_NAME = "beckmark-health-v9-production-config";
+const CACHE_NAME = "beckmark-health-v10-production-ui";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./production-ui.css",
   "./app.js",
   "./manifest.json",
   "./assets/icon-192.png",

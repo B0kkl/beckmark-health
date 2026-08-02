@@ -118,7 +118,7 @@ async function apiFetch(path, options = {}) {
     apiOnline = true;
   } catch {
     apiOnline = false;
-    throw new Error(`Cannot reach the backend at ${apiBaseUrl}. Keep the FastAPI window running.`);
+    throw new Error("The service is temporarily unavailable. Check your connection and try again.");
   }
   if (response.status === 401 && token) {
     clearSession();
@@ -272,14 +272,14 @@ function routeMeta() {
     appointments: ["Appointments", "Doctor approval queue"],
     "emergency-search": ["Emergency access", "Audited minimum-data access"],
     "emergency-summary": ["Minimum emergency summary", "Emergency information only"],
-    audit: ["Audit log", "Backend-recorded access and workflow events"],
-    "pharmacy-dashboard": ["Pharmacy dashboard", "Partial dispensing, receipts and stock"],
+    audit: ["Audit log", "Access and workflow history"],
+    "pharmacy-dashboard": ["Pharmacy dashboard", "Payments, dispensing, receipts and medicine stock"],
     "pharmacy-search": ["Prescription lookup", "Exact patient identity search"],
     "pharmacy-patient": ["Dispensing workspace", "Only current prescription information is shown"],
     inventory: ["Medicine inventory", "Restock and update unit prices"],
     receipts: ["Pharmacy receipts", "Paid medicine transactions"],
     "receipt-detail": ["Receipt", "Printable transaction details"],
-    account: ["Account", "Session and backend connection"],
+    account: ["My account", "Profile and session settings"],
   };
   return map[route] || ["Beckmark Health", "Clinical platform"];
 }
@@ -396,7 +396,7 @@ function renderAppointmentStatus() {
 
 function dashboardForStaff(label) {
   const active = cache.visits.filter((v) => v.status !== "completed").length;
-  return `<div class="grid grid-3"><article class="card stat-card"><div class="stat-label">Patients</div><div class="stat-value">${cache.patients.length}</div><div class="stat-caption">Registered profiles</div></article><article class="card stat-card"><div class="stat-label">Active visit records</div><div class="stat-value">${active}</div><div class="stat-caption">Assigned or available queue</div></article><article class="card stat-card"><div class="stat-label">Role</div><div class="stat-value" style="font-size:20px">${label}</div><div class="stat-caption">Backend-enforced permissions</div></article></div><div class="action-grid section"><button class="action-card" data-go="visit-list"><span class="action-icon">V</span><strong>Open visit queue</strong><span>Continue connected patient records.</span></button><button class="action-card" data-go="patients"><span class="action-icon">P</span><strong>Patient directory</strong><span>${session.role === "doctor" ? "Open a new visit." : "Find a patient and visit."}</span></button><button class="action-card" data-go="emergency-search"><span class="action-icon">E</span><strong>Emergency access</strong><span>Audited minimum-data access.</span></button></div>`;
+  return `<div class="grid grid-3"><article class="card stat-card"><div class="stat-label">Patients</div><div class="stat-value">${cache.patients.length}</div><div class="stat-caption">Registered profiles</div></article><article class="card stat-card"><div class="stat-label">Active visit records</div><div class="stat-value">${active}</div><div class="stat-caption">Assigned or available queue</div></article><article class="card stat-card"><div class="stat-label">Role</div><div class="stat-value" style="font-size:20px">${label}</div><div class="stat-caption">Your assigned workspace</div></article></div><div class="action-grid section"><button class="action-card" data-go="visit-list"><span class="action-icon">V</span><strong>Open visit queue</strong><span>Continue connected patient records.</span></button><button class="action-card" data-go="patients"><span class="action-icon">P</span><strong>Patient directory</strong><span>${session.role === "doctor" ? "Open a new visit." : "Find a patient and visit."}</span></button><button class="action-card" data-go="emergency-search"><span class="action-icon">E</span><strong>Emergency access</strong><span>Audited minimum-data access.</span></button></div>`;
 }
 function renderNurseDashboard() { return dashboardForStaff("Nurse"); }
 function renderDoctorDashboard() { return dashboardForStaff("Doctor"); }
@@ -409,7 +409,7 @@ function patientRows(rows) {
   return rows.map((p) => `<article class="list-item"><div class="list-main"><div class="avatar">${initials(p.full_name)}</div><div><div class="list-title">${escapeHtml(p.full_name)}</div><div class="list-meta">${escapeHtml(p.public_id)} · ${escapeHtml(p.national_id)} · ${escapeHtml(p.phone)}</div></div></div><button class="button button-secondary" data-patient="${p.public_id}">Open</button></article>`).join("");
 }
 function renderPatients() {
-  return `<article class="card"><div class="card-header"><div><h2>Patient directory</h2><p>${cache.patients.length} backend records</p></div></div><div class="card-body"><div class="search-row"><input id="patientFilter" class="input" placeholder="Search name, Patient ID or National ID" /></div></div><div id="patientResults" class="list">${patientRows(cache.patients)}</div></article>`;
+  return `<article class="card"><div class="card-header"><div><h2>Patient directory</h2><p>${cache.patients.length} registered records</p></div></div><div class="card-body"><div class="search-row"><input id="patientFilter" class="input" placeholder="Search name, Patient ID or National ID" /></div></div><div id="patientResults" class="list">${patientRows(cache.patients)}</div></article>`;
 }
 function renderRegisterPatient() {
   return `<article class="card form-card"><div class="card-header"><div><h2>Register patient</h2><p>Only nurses and doctors can create patient accounts.</p></div></div><form id="registerPatientForm" class="card-body"><div class="form-grid"><div class="form-group"><label>Full name</label><input class="input" name="full_name" required /></div><div class="form-group"><label>National ID</label><input class="input" name="national_id" required /></div><div class="form-group"><label>Date of birth</label><input class="input" type="date" name="birthday" required /></div><div class="form-group"><label>Phone</label><input class="input" name="phone" required /></div><div class="form-group"><label>Portal username</label><input class="input" name="username" required /></div><div class="form-group"><label>Temporary password</label><input class="input" type="password" name="temporary_password" minlength="8" required /></div><div class="form-group"><label>Blood type</label><input class="input" name="blood_type" /></div><div class="form-group"><label>Emergency contact</label><input class="input" name="emergency_contact" /></div><div class="form-group full"><label>Allergies (comma-separated)</label><input class="input" name="allergies" /></div><div class="form-group full"><label>Chronic conditions (comma-separated)</label><input class="input" name="chronic_conditions" /></div><div class="form-group full"><label>Current medicines (comma-separated)</label><input class="input" name="current_medications" /></div></div><div class="form-actions"><button class="button button-primary">Register patient</button></div></form></article>`;
@@ -900,7 +900,7 @@ function buildPdf(title, entries) {
   const add = (text, options = {}) => { for (const line of wrapPdfText(text, options.max || 88)) { if (y < 58) { pages.push([]); y = 792; } pages.at(-1).push({ t: line, x: M + (options.indent || 0), y, s: options.size || 10, b: options.bold || false }); y -= options.leading || 15; } y -= options.after || 2; };
   add(title, { size: 20, bold: true, leading: 24, after: 10 }); add(`Generated ${new Date().toLocaleString()}`, { size: 9, after: 10 });
   entries.forEach((entry) => { if (entry.heading) add(entry.heading, { size: 13, bold: true, leading: 18, after: 4 }); else if (entry.label) add(`${entry.label}: ${entry.value}`, { size: 10 }); else if (entry.bullet) add(`- ${entry.bullet}`, { indent: 12 }); else add(entry.text || ""); });
-  pages.forEach((page, index) => page.push({ t: `Beckmark Health development document - Page ${index + 1} of ${pages.length}`, x: M, y: 28, s: 8, b: false }));
+  pages.forEach((page, index) => page.push({ t: `Beckmark Health clinical document - Page ${index + 1} of ${pages.length}`, x: M, y: 28, s: 8, b: false }));
   const objects = [null, "<< /Type /Catalog /Pages 2 0 R >>", null, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"];
   objects[2] = `<< /Type /Pages /Kids [${pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ")}] /Count ${pages.length} >>`;
   pages.forEach((page, i) => { const po = 5 + i * 2, co = po + 1, stream = page.map((line) => `BT /${line.b ? "F2" : "F1"} ${line.s} Tf 1 0 0 1 ${line.x} ${line.y} Tm (${pdfEscape(line.t)}) Tj ET`).join("\n"); objects[po] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${co} 0 R >>`; objects[co] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`; });
@@ -942,4 +942,303 @@ function downloadReceiptPdf(r) {
 window.addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); installPrompt = event; document.getElementById("installButton")?.classList.remove("hidden"); });
 document.getElementById("installButton")?.addEventListener("click", async () => { if (!installPrompt) return; await installPrompt.prompt(); installPrompt = null; document.getElementById("installButton")?.classList.add("hidden"); });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("service-worker.js").catch(() => {}));
+/* BECKMARK_PRODUCTION_UI_V1 */
+
+function productionIcon(name) {
+  const icons = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/>',
+    visit: '<path d="M7 3h10"/><path d="M9 2v3M15 2v3"/><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/>',
+    patient: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+    add: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    passport: '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M8 16h8"/>',
+    appointment: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/>',
+    emergency: '<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4M12 16h.01"/>',
+    audit: '<path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    account: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    inventory: '<path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    refresh: '<path d="M20 6v5h-5"/><path d="M4 18v-5h5"/><path d="M6.1 9A7 7 0 0 1 18 6l2 5M4 13l2 5a7 7 0 0 0 11.9-3"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    logout: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
+    shield: '<path d="M12 3 5 6v5c0 4.6 2.8 8.2 7 10 4.2-1.8 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
+    eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+    doctor: '<path d="M9 4a3 3 0 0 0 6 0"/><path d="M7 3v5a5 5 0 0 0 10 0V3"/><path d="M12 13v3a4 4 0 0 0 4 4"/><circle cx="18" cy="20" r="2"/>',
+    nurse: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0M9 3h6M12 1v4"/>',
+    pharmacist: '<path d="M8 3h8v5l3 4v9H5v-9l3-4V3Z"/><path d="M9 15h6M12 12v6"/>'
+  };
+
+  const routeMap = {
+    "patient-dashboard": "home",
+    "nurse-dashboard": "home",
+    "doctor-dashboard": "home",
+    "pharmacy-dashboard": "home",
+    "patient-visits": "visit",
+    "visit-list": "visit",
+    "visit-detail": "visit",
+    "health-passport": "passport",
+    "passport-requests": "passport",
+    "book-appointment": "appointment",
+    "appointment-status": "appointment",
+    appointments: "appointment",
+    "patient-profile": "patient",
+    patients: "patient",
+    "patient-workspace": "patient",
+    "open-visit": "add",
+    "register-patient": "add",
+    "emergency-search": "emergency",
+    "emergency-summary": "emergency",
+    audit: "audit",
+    "pharmacy-search": "search",
+    inventory: "inventory",
+    receipts: "receipt",
+    "receipt-detail": "receipt",
+    account: "account",
+    patient: "patient",
+    nurse: "nurse",
+    doctor: "doctor",
+    pharmacist: "pharmacist",
+    refresh: "refresh",
+    menu: "menu",
+    close: "close",
+    logout: "logout",
+    shield: "shield",
+    eye: "eye"
+  };
+
+  const key = routeMap[name] || name;
+  const paths = icons[key] || icons.home;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+
+function productionNavButton(item) {
+  const [target, , label] = item;
+  return `<button class="nav-button ${route === target ? "active" : ""}" data-go="${target}" type="button"><span class="nav-icon">${productionIcon(target)}</span><span>${escapeHtml(label)}</span></button>`;
+}
+
+function productionMobileNavItems() {
+  const targetsByRole = {
+    patient: ["patient-dashboard", "patient-visits", "health-passport", "book-appointment"],
+    nurse: ["nurse-dashboard", "visit-list", "patients", "register-patient"],
+    doctor: ["doctor-dashboard", "visit-list", "patients", "appointments"],
+    pharmacist: ["pharmacy-dashboard", "pharmacy-search", "inventory", "receipts"]
+  };
+
+  const targets = targetsByRole[session?.role] || [];
+  return targets
+    .map((target) => navItems().find(([routeName]) => routeName === target))
+    .filter(Boolean);
+}
+
+function renderMobileBottomNav() {
+  return `<nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">${productionMobileNavItems().map(([target, , label]) => `<button class="mobile-nav-button ${route === target ? "active" : ""}" data-go="${target}" type="button"><strong>${productionIcon(target)}</strong><span>${escapeHtml(label.replace("Pharmacy ", "").replace("My ", ""))}</span></button>`).join("")}</nav>`;
+}
+
+renderPublic = function renderProductionLogin() {
+  return `<main class="production-auth">
+    <section class="auth-story" aria-label="Beckmark Health">
+      <div class="production-brand">
+        <div class="brand-mark">+</div>
+        <div><strong>Beckmark Health</strong><span>Connected care platform</span></div>
+      </div>
+      <div class="auth-story-copy">
+        <span class="auth-kicker">Continuity at every step</span>
+        <h1>One visit.<br />One trusted record.</h1>
+        <p>From the first consultation to nursing results, prescriptions, payment and dispensing, every authorized team member works from the same patient visit.</p>
+      </div>
+      <div class="care-path" aria-label="Clinical workflow">
+        <div class="care-step"><span>01</span><strong>Consultation</strong></div>
+        <div class="care-step"><span>02</span><strong>Nursing care</strong></div>
+        <div class="care-step"><span>03</span><strong>Clinical review</strong></div>
+        <div class="care-step"><span>04</span><strong>Pharmacy</strong></div>
+      </div>
+    </section>
+    <section class="auth-form-side">
+      <div class="login-surface">
+        <div class="production-brand login-mobile-brand">
+          <div class="brand-mark">+</div>
+          <div><strong>Beckmark Health</strong><span>Connected care platform</span></div>
+        </div>
+        <div class="login-heading">
+          <span class="eyebrow">Welcome back</span>
+          <h2>Sign in to your workspace</h2>
+          <p>Select your assigned role and enter your account details.</p>
+        </div>
+        <form id="loginForm" class="production-login-form">
+          <div>
+            <div class="role-choice-title"><span>Your role</span><small>Required</small></div>
+            <div class="role-choice-grid" role="radiogroup" aria-label="Choose your role">
+              ${["patient", "nurse", "doctor", "pharmacist"].map((roleName) => `<div class="role-choice"><input id="login-role-${roleName}" type="radio" name="role" value="${roleName}" required /><label for="login-role-${roleName}">${productionIcon(roleName)}<span>${escapeHtml(titleCase(roleName))}</span></label></div>`).join("")}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input id="login-username" class="input" name="username" autocomplete="username" inputmode="text" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-field">
+              <input id="login-password" class="input" type="password" name="password" autocomplete="current-password" required />
+              <button class="password-toggle" data-action="toggle-password" type="button" aria-label="Show password" title="Show password">${productionIcon("eye")}</button>
+            </div>
+          </div>
+          <button class="button button-primary button-block" type="submit">${productionIcon("shield")} Sign in securely</button>
+        </form>
+        <div class="login-support">Having trouble signing in? Contact the person responsible for accounts at your facility.</div>
+      </div>
+    </section>
+  </main>`;
+};
+
+renderLogin = function renderLegacyLoginRoute() {
+  return renderPublic();
+};
+
+renderShell = function renderProductionShell() {
+  const [title, subtitle] = routeMeta();
+  const facility = currentFacility()?.name || "Facility";
+  const items = navItems();
+
+  return `<div class="app-frame production-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="production-brand">
+        <div class="brand-mark">+</div>
+        <div class="brand-copy"><strong>Beckmark Health</strong><span>Connected care platform</span></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">${initials(session.full_name)}</div>
+        <div class="sidebar-user-copy">
+          <small>${escapeHtml(titleCase(session.role))}</small>
+          <strong>${escapeHtml(session.full_name)}</strong>
+          <span>${escapeHtml(facility)}</span>
+        </div>
+      </div>
+      <div class="nav-section-title">Workspace</div>
+      <nav class="nav-list">${items.map(productionNavButton).join("")}</nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-account-button" data-go="account" type="button">${productionIcon("account")}<span>My account</span></button>
+        <button class="sidebar-signout-button" data-action="logout" type="button">${productionIcon("logout")}<span>Sign out</span></button>
+      </div>
+    </aside>
+    <main class="main-shell">
+      <header class="top-header">
+        <button class="icon-button mobile-menu" data-action="mobile-menu" type="button" aria-label="Open menu">${productionIcon("menu")}</button>
+        <div class="header-left">
+          <span class="header-kicker">${escapeHtml(facility)}</span>
+          <h1>${escapeHtml(title)}</h1>
+          <p>${escapeHtml(subtitle)}</p>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button" data-action="refresh" type="button" aria-label="Refresh page" title="Refresh">${productionIcon("refresh")}</button>
+          <button class="header-profile-chip" data-go="account" type="button" aria-label="Open account">
+            <span class="mini-avatar">${initials(session.full_name)}</span>
+            <span>${escapeHtml(session.full_name)}</span>
+          </button>
+        </div>
+      </header>
+      <div class="content-area">${loading ? renderLoading() : renderRoute()}</div>
+    </main>
+    ${renderMobileBottomNav()}
+    ${mobileDrawerOpen ? renderDrawer() : ""}
+  </div>`;
+};
+
+renderDrawer = function renderProductionDrawer() {
+  const facility = currentFacility()?.name || "Facility";
+  return `<div class="mobile-drawer-backdrop" data-action="close-mobile-menu">
+    <aside class="mobile-drawer production-drawer" onclick="event.stopPropagation()" aria-label="Mobile navigation">
+      <div class="mobile-drawer-header">
+        <div class="production-brand">
+          <div class="brand-mark">+</div>
+          <div class="brand-copy"><strong>Beckmark Health</strong><span>Connected care</span></div>
+        </div>
+        <button class="mobile-drawer-close" data-action="close-mobile-menu" type="button" aria-label="Close menu">${productionIcon("close")}</button>
+      </div>
+      <div class="sidebar-user drawer-user">
+        <div class="sidebar-avatar">${initials(session.full_name)}</div>
+        <div class="sidebar-user-copy">
+          <small>${escapeHtml(titleCase(session.role))}</small>
+          <strong>${escapeHtml(session.full_name)}</strong>
+          <span>${escapeHtml(facility)}</span>
+        </div>
+      </div>
+      <nav class="nav-list">${navItems().map(productionNavButton).join("")}</nav>
+      <div class="drawer-footer">
+        <button class="sidebar-signout-button" data-action="logout" type="button">${productionIcon("logout")}<span>Sign out</span></button>
+      </div>
+    </aside>
+  </div>`;
+};
+
+renderLoading = function renderProductionLoading() {
+  return `<div class="card loading-shell"><div><div class="spinner"></div><strong>Preparing your workspace</strong><p>Loading the latest information.</p></div></div>`;
+};
+
+renderAccount = function renderProductionAccount() {
+  const facility = currentFacility()?.name || "Not assigned";
+  return `<div class="production-account-grid">
+    <article class="card account-identity">
+      <div class="account-identity-top">
+        <div class="profile-avatar">${initials(session.full_name)}</div>
+        <div><h2>${escapeHtml(session.full_name)}</h2><p>${escapeHtml(titleCase(session.role))} workspace</p></div>
+      </div>
+      <div class="account-detail-grid">
+        <div class="account-detail"><span>Username</span><strong>${escapeHtml(session.username)}</strong></div>
+        <div class="account-detail"><span>Staff / patient ID</span><strong>${escapeHtml(session.public_id)}</strong></div>
+        <div class="account-detail"><span>Role</span><strong>${escapeHtml(titleCase(session.role))}</strong></div>
+        <div class="account-detail"><span>Facility</span><strong>${escapeHtml(facility)}</strong></div>
+      </div>
+    </article>
+    <article class="card session-card">
+      <div class="session-visual">${productionIcon("shield")}<h3>Active session</h3><p>You are signed in to the ${escapeHtml(titleCase(session.role))} workspace at ${escapeHtml(facility)}.</p></div>
+      <div class="session-actions"><button class="button button-outline button-block" data-action="logout" type="button">${productionIcon("logout")} Sign out</button></div>
+    </article>
+  </div>`;
+};
+
+handleLogin = async function handleProductionLogin(event) {
+  event.preventDefault();
+  const fd = new FormData(event.currentTarget);
+  const roleName = String(fd.get("role") || "").trim();
+
+  if (!roleName) {
+    toast("Choose your assigned role before signing in.", true);
+    return;
+  }
+
+  await action(async () => {
+    const response = await apiJson("/auth/login", "POST", {
+      username: String(fd.get("username") || "").trim(),
+      password: String(fd.get("password") || "")
+    });
+
+    if (response.user.role !== roleName) {
+      throw new Error(`This account is assigned to the ${titleCase(response.user.role)} workspace.`);
+    }
+
+    storeSession(response.user, response.access_token);
+    await loadFacilities();
+    route = homeRoute(session.role);
+    await loadRouteData();
+    toast(`Welcome, ${session.full_name}.`);
+  });
+};
+
+const productionBindEventsBase = bindEvents;
+bindEvents = function bindProductionEvents() {
+  productionBindEventsBase();
+
+  document.querySelectorAll("[data-action='toggle-password']").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById("login-password");
+      if (!input) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      button.title = show ? "Hide password" : "Show password";
+    });
+  });
+};
+
 bootstrap();

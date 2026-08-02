@@ -1,12 +1,12 @@
 {
-  "name": "Beckmark Health Clinical Workflow",
+  "name": "Beckmark Health Connected Care",
   "short_name": "Beckmark Health",
-  "description": "Simplified nurse workflow, connected visits and pharmacy waiting queue using synthetic data.",
+  "description": "Connected consultations, nursing results, prescriptions, pharmacy payments and dispensing in one patient visit.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#EDF2F7",
-  "theme_color": "#1466B0",
+  "background_color": "#F4F8FA",
+  "theme_color": "#083A60",
   "icons": [
     {
       "src": "assets/icon-192.png",
