@@ -54,3 +54,17 @@ def get_current_patient(
     if not patient:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient profile not found")
     return patient
+
+
+def require_facility_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if (
+        not current_user.is_facility_admin
+        or current_user.facility_id is None
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Facility administrator permission is required",
+        )
+    return current_user

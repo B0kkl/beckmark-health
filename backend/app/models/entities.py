@@ -128,9 +128,20 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(180), index=True)
     role: Mapped[UserRole] = mapped_column(Enum(UserRole, native_enum=False, length=30), index=True)
     facility_id: Mapped[int | None] = mapped_column(ForeignKey("facilities.id"))
+    phone: Mapped[str | None] = mapped_column(String(40))
+    email: Mapped[str | None] = mapped_column(String(180))
+    professional_registration_number: Mapped[str | None] = mapped_column(String(120))
+    is_facility_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_by_user_id: Mapped[int | None] = mapped_column(Integer)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        default=utcnow,
+        onupdate=utcnow,
+    )
     facility: Mapped[Facility | None] = relationship()
     patient_profile: Mapped[PatientProfile | None] = relationship(back_populates="user", uselist=False)
 

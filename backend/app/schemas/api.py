@@ -32,6 +32,11 @@ class UserSummary(ORMModel):
     full_name: str
     role: UserRole
     facility_id: int | None
+    phone: str | None = None
+    email: str | None = None
+    professional_registration_number: str | None = None
+    is_facility_admin: bool = False
+    must_change_password: bool = False
 
 
 class LoginRequest(BaseModel):
@@ -406,3 +411,80 @@ class EmergencySummary(BaseModel):
     last_diagnosis: str | None
     emergency_contact: str | None
     accessed_at: datetime
+
+
+class StaffCreate(BaseModel):
+    full_name: str = Field(min_length=2, max_length=180)
+    username: str = Field(min_length=3, max_length=80)
+    role: UserRole
+    temporary_password: str = Field(min_length=8, max_length=128)
+    phone: str | None = Field(default=None, max_length=40)
+    email: str | None = Field(default=None, max_length=180)
+    professional_registration_number: str | None = Field(
+        default=None,
+        max_length=120,
+    )
+    is_facility_admin: bool = False
+
+    @model_validator(mode="after")
+    def validate_staff_role(self):
+        allowed = {
+            UserRole.DOCTOR,
+            UserRole.NURSE,
+            UserRole.PHARMACIST,
+        }
+        if self.role not in allowed:
+            raise ValueError(
+                "Staff role must be doctor, nurse, or pharmacist"
+            )
+        if self.is_facility_admin and self.role != UserRole.DOCTOR:
+            raise ValueError(
+                "Facility administrator permission can only be given "
+                "to a doctor"
+            )
+        return self
+
+
+class StaffUpdate(BaseModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=180)
+    phone: str | None = Field(default=None, max_length=40)
+    email: str | None = Field(default=None, max_length=180)
+    professional_registration_number: str | None = Field(
+        default=None,
+        max_length=120,
+    )
+    is_facility_admin: bool | None = None
+
+
+class StaffStatusUpdate(BaseModel):
+    is_active: bool
+
+
+class StaffPasswordReset(BaseModel):
+    temporary_password: str = Field(min_length=8, max_length=128)
+
+
+class OwnPasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class FacilityUpdate(BaseModel):
+    name: str = Field(min_length=2, max_length=180)
+    district: str | None = Field(default=None, max_length=100)
+
+
+class StaffOut(ORMModel):
+    public_id: str
+    username: str
+    full_name: str
+    role: UserRole
+    facility_id: int | None
+    phone: str | None
+    email: str | None
+    professional_registration_number: str | None
+    is_facility_admin: bool
+    must_change_password: bool
+    is_active: bool
+    created_at: datetime
+    last_login_at: datetime | None

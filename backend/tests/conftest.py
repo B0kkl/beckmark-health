@@ -38,7 +38,14 @@ def db() -> Generator[Session, None, None]:
 
     patient_user = add_user("P-1001", "austin", "demo123", "Austin Mlambo", UserRole.PATIENT)
     add_user("N-2101", "nurse.mary", "nurse123", "Nurse Mary Zimba", UserRole.NURSE)
-    add_user("D-2001", "dr.kunje", "doctor123", "Dr. C. Kunje", UserRole.DOCTOR)
+    facility_admin = add_user(
+        "D-2001",
+        "dr.kunje",
+        "doctor123",
+        "Dr. C. Kunje",
+        UserRole.DOCTOR,
+    )
+    facility_admin.is_facility_admin = True
     add_user("D-2002", "dr.mbewe", "doctor123", "Dr. Thandiwe Mbewe", UserRole.DOCTOR)
     add_user("PH-2201", "pharm.linda", "pharm123", "Linda Chirwa", UserRole.PHARMACIST)
     session.add(

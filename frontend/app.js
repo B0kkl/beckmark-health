@@ -8,7 +8,8 @@ const DEFAULT_API_URL = (
   || "http://127.0.0.1:8000/api/v1"
 ).replace(/\/$/, "");
 
-let apiBaseUrl = localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL;
+localStorage.removeItem(API_URL_KEY);
+let apiBaseUrl = DEFAULT_API_URL;
 let token = localStorage.getItem(TOKEN_KEY) || "";
 let session = safeJson(localStorage.getItem(SESSION_KEY));
 let route = session ? homeRoute(session.role) : "welcome";
@@ -38,6 +39,8 @@ const cache = {
   pharmacyQueue: [],
   audit: [],
   emergency: null,
+  staff: [],
+  managedFacility: null,
 };
 
 function safeJson(value) {
@@ -158,7 +161,7 @@ async function bootstrap() {
       session = await apiFetch("/auth/me");
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       await loadFacilities();
-      route = homeRoute(session.role);
+      route = session.must_change_password ? "change-password" : homeRoute(session.role);
       await loadRouteData();
     } catch (error) {
       clearSession();
@@ -232,6 +235,10 @@ async function loadRouteData() {
   if (route === "receipts") cache.receipts = await apiFetch("/pharmacy/receipts");
   if (route === "receipt-detail" && selectedReceiptId) cache.receipt = await apiFetch(`/pharmacy/receipts/${encodeURIComponent(selectedReceiptId)}`);
   if (route === "audit") cache.audit = await apiFetch("/audit?limit=150");
+  if (route === "staff-management") {
+    cache.staff = await apiFetch("/staff");
+    cache.managedFacility = await apiFetch("/facilities/mine");
+  }
 }
 
 const navByRole = {
@@ -279,6 +286,8 @@ function routeMeta() {
     inventory: ["Medicine inventory", "Restock and update unit prices"],
     receipts: ["Pharmacy receipts", "Paid medicine transactions"],
     "receipt-detail": ["Receipt", "Printable transaction details"],
+    "staff-management": ["Facility & staff", "Manage your facility profile and staff accounts"],
+    "change-password": ["Change password", "Create a private password before continuing"],
     account: ["My account", "Profile and session settings"],
   };
   return map[route] || ["Beckmark Health", "Clinical platform"];
@@ -533,7 +542,7 @@ async function handleLogin(event) {
     if (response.user.role !== roleName) throw new Error(`This account belongs to the ${titleCase(response.user.role)} role.`);
     storeSession(response.user, response.access_token);
     await loadFacilities();
-    route = homeRoute(session.role);
+    route = session.must_change_password ? "change-password" : homeRoute(session.role);
     await loadRouteData();
     toast("Login successful.");
   });
@@ -966,7 +975,8 @@ function productionIcon(name) {
     eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
     doctor: '<path d="M9 4a3 3 0 0 0 6 0"/><path d="M7 3v5a5 5 0 0 0 10 0V3"/><path d="M12 13v3a4 4 0 0 0 4 4"/><circle cx="18" cy="20" r="2"/>',
     nurse: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0M9 3h6M12 1v4"/>',
-    pharmacist: '<path d="M8 3h8v5l3 4v9H5v-9l3-4V3Z"/><path d="M9 15h6M12 12v6"/>'
+    pharmacist: '<path d="M8 3h8v5l3 4v9H5v-9l3-4V3Z"/><path d="M9 15h6M12 12v6"/>',
+    staff: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a5 5 0 0 1 7 0"/>'
   };
 
   const routeMap = {
@@ -999,6 +1009,7 @@ function productionIcon(name) {
     nurse: "nurse",
     doctor: "doctor",
     pharmacist: "pharmacist",
+    "staff-management": "staff",
     refresh: "refresh",
     menu: "menu",
     close: "close",
@@ -1083,7 +1094,7 @@ renderPublic = function renderProductionLogin() {
               <button class="password-toggle" data-action="toggle-password" type="button" aria-label="Show password" title="Show password">${productionIcon("eye")}</button>
             </div>
           </div>
-          <button class="button button-primary button-block" type="submit">${productionIcon("shield")} Sign in securely</button>
+          <p id="loginStatus" class="login-status" role="alert" aria-live="polite"></p><button id="productionLoginButton" class="button button-primary button-block" type="submit">${productionIcon("shield")} Sign in securely</button>
         </form>
         <div class="login-support">Having trouble signing in? Contact the person responsible for accounts at your facility.</div>
       </div>
@@ -1197,37 +1208,94 @@ renderAccount = function renderProductionAccount() {
   </div>`;
 };
 
+function setProductionLoginStatus(message = "", isError = false) {
+  const status = document.getElementById("loginStatus");
+  if (!status) return;
+  status.textContent = message;
+  status.className = `login-status${message ? " visible" : ""}${isError ? " error" : ""}`;
+}
+
 handleLogin = async function handleProductionLogin(event) {
   event.preventDefault();
-  const fd = new FormData(event.currentTarget);
+
+  const form = event.currentTarget;
+  const fd = new FormData(form);
   const roleName = String(fd.get("role") || "").trim();
+  const username = String(fd.get("username") || "").trim();
+  const password = String(fd.get("password") || "");
+  const submit = form.querySelector("button[type='submit']");
 
   if (!roleName) {
-    toast("Choose your assigned role before signing in.", true);
+    setProductionLoginStatus("Choose your assigned role.", true);
     return;
   }
 
-  await action(async () => {
+  if (!username || !password) {
+    setProductionLoginStatus("Enter your username and password.", true);
+    return;
+  }
+
+  token = "";
+  session = null;
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(SESSION_KEY);
+
+  if (submit) {
+    submit.disabled = true;
+    submit.setAttribute("aria-busy", "true");
+    submit.innerHTML = `${productionIcon("shield")} Signing in...`;
+  }
+
+  setProductionLoginStatus("Verifying your account...");
+
+  try {
     const response = await apiJson("/auth/login", "POST", {
-      username: String(fd.get("username") || "").trim(),
-      password: String(fd.get("password") || "")
+      username,
+      password,
     });
 
     if (response.user.role !== roleName) {
-      throw new Error(`This account is assigned to the ${titleCase(response.user.role)} workspace.`);
+      throw new Error(
+        `This account is assigned to the ${titleCase(response.user.role)} workspace.`
+      );
     }
 
     storeSession(response.user, response.access_token);
     await loadFacilities();
-    route = homeRoute(session.role);
+    route = session.must_change_password ? "change-password" : homeRoute(session.role);
     await loadRouteData();
+    render();
     toast(`Welcome, ${session.full_name}.`);
-  });
+  } catch (error) {
+    token = "";
+    session = null;
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(SESSION_KEY);
+
+    setProductionLoginStatus(
+      error?.message || "Sign-in failed. Check your details and try again.",
+      true,
+    );
+
+    if (submit) {
+      submit.disabled = false;
+      submit.removeAttribute("aria-busy");
+      submit.innerHTML = `${productionIcon("shield")} Sign in securely`;
+    }
+  }
 };
 
 const productionBindEventsBase = bindEvents;
 bindEvents = function bindProductionEvents() {
   productionBindEventsBase();
+
+  // Remove the legacy login listener and attach only the production handler.
+  const currentLoginForm = document.getElementById("loginForm");
+  if (currentLoginForm) {
+    const cleanLoginForm = currentLoginForm.cloneNode(true);
+    currentLoginForm.replaceWith(cleanLoginForm);
+    cleanLoginForm.addEventListener("submit", handleLogin);
+  }
 
   document.querySelectorAll("[data-action='toggle-password']").forEach((button) => {
     button.addEventListener("click", () => {
@@ -1240,5 +1308,329 @@ bindEvents = function bindProductionEvents() {
     });
   });
 };
+
+
+/* BECKMARK_FACILITY_STAFF_MANAGEMENT_V1 */
+
+const facilityStaffBaseNavItems = navItems;
+navItems = function facilityStaffNavItems() {
+  if (session?.must_change_password) {
+    return [["change-password", "PW", "Change password"]];
+  }
+
+  const items = facilityStaffBaseNavItems();
+  if (
+    session?.role === "doctor"
+    && session?.is_facility_admin
+    && !items.some(([target]) => target === "staff-management")
+  ) {
+    const accountIndex = items.findIndex(
+      ([target]) => target === "account"
+    );
+    const next = [...items];
+    const staffItem = [
+      "staff-management",
+      "SM",
+      "Facility & staff",
+    ];
+    if (accountIndex >= 0) {
+      next.splice(accountIndex, 0, staffItem);
+    } else {
+      next.push(staffItem);
+    }
+    return next;
+  }
+  return items;
+};
+
+const facilityStaffBaseNavigate = navigate;
+navigate = async function facilityStaffNavigate(next, opts = {}) {
+  if (session?.must_change_password && next !== "change-password") {
+    route = "change-password";
+    mobileDrawerOpen = false;
+    render();
+    return;
+  }
+  return facilityStaffBaseNavigate(next, opts);
+};
+
+const facilityStaffBaseRenderRoute = renderRoute;
+renderRoute = function renderFacilityStaffRoute() {
+  if (route === "staff-management") {
+    return renderFacilityStaffManagement();
+  }
+  if (route === "change-password") {
+    return renderRequiredPasswordChange();
+  }
+  return facilityStaffBaseRenderRoute();
+};
+
+function staffRoleLabel(roleName) {
+  return {
+    doctor: "Doctor",
+    nurse: "Nurse",
+    pharmacist: "Pharmacist",
+  }[roleName] || titleCase(roleName);
+}
+
+function renderFacilityStaffManagement() {
+  if (!session?.is_facility_admin) {
+    return `<article class="card"><div class="card-body empty-state"><h2>Access restricted</h2><p>Facility administrator permission is required.</p></div></article>`;
+  }
+
+  const facility = cache.managedFacility || {};
+  const staff = Array.isArray(cache.staff) ? cache.staff : [];
+  const active = staff.filter((item) => item.is_active);
+  const doctors = staff.filter((item) => item.role === "doctor");
+  const nurses = staff.filter((item) => item.role === "nurse");
+  const pharmacists = staff.filter(
+    (item) => item.role === "pharmacist"
+  );
+
+  return `<section class="facility-staff-page">
+    <div class="staff-stat-grid">
+      <article class="card staff-stat"><span>Active staff</span><strong>${active.length}</strong><small>Across this facility</small></article>
+      <article class="card staff-stat"><span>Doctors</span><strong>${doctors.length}</strong><small>${doctors.filter((item) => item.is_facility_admin).length} administrator</small></article>
+      <article class="card staff-stat"><span>Nurses</span><strong>${nurses.length}</strong><small>Clinical support team</small></article>
+      <article class="card staff-stat"><span>Pharmacists</span><strong>${pharmacists.length}</strong><small>Medication team</small></article>
+    </div>
+
+    <div class="facility-management-grid">
+      <article class="card">
+        <div class="card-header"><div><h2>Facility profile</h2><p>Information shown across staff workspaces.</p></div></div>
+        <form id="facilityManagementForm" class="card-body">
+          <div class="form-grid">
+            <div class="form-group full"><label>Facility name</label><input class="input" name="name" value="${escapeHtml(facility.name || "")}" required /></div>
+            <div class="form-group"><label>Facility code</label><input class="input" value="${escapeHtml(facility.code || "")}" disabled /></div>
+            <div class="form-group"><label>District</label><input class="input" name="district" value="${escapeHtml(facility.district || "")}" /></div>
+          </div>
+          <div class="form-actions"><button class="button button-secondary" type="submit">Save facility profile</button></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-header"><div><h2>Add staff member</h2><p>Create an account for this facility only.</p></div></div>
+        <form id="staffCreateForm" class="card-body">
+          <div class="form-grid">
+            <div class="form-group full"><label>Full name</label><input class="input" name="full_name" required /></div>
+            <div class="form-group"><label>Username</label><input class="input" name="username" autocomplete="off" required /></div>
+            <div class="form-group"><label>Role</label><select id="newStaffRole" class="select" name="role" required><option value="doctor">Doctor</option><option value="nurse">Nurse</option><option value="pharmacist">Pharmacist</option></select></div>
+            <div class="form-group"><label>Phone</label><input class="input" name="phone" type="tel" /></div>
+            <div class="form-group"><label>Email (optional)</label><input class="input" name="email" type="email" /></div>
+            <div class="form-group full"><label>Professional registration / licence number</label><input class="input" name="professional_registration_number" /></div>
+            <div class="form-group full"><label>Temporary password</label><input class="input" name="temporary_password" type="password" minlength="8" autocomplete="new-password" required /></div>
+            <label id="facilityAdminChoice" class="staff-check"><input type="checkbox" name="is_facility_admin" /><span><strong>Facility administrator</strong><small>Only grant this to a doctor who owns or manages this facility.</small></span></label>
+          </div>
+          <div class="form-actions"><button class="button button-primary" type="submit">Create staff account</button></div>
+        </form>
+      </article>
+    </div>
+
+    <article class="card section">
+      <div class="card-header"><div><h2>Staff directory</h2><p>Disable accounts instead of deleting their clinical history.</p></div></div>
+      <div class="staff-directory">
+        ${staff.length ? staff.map(renderManagedStaffCard).join("") : `<div class="empty-state"><h3>No staff accounts</h3><p>Create the first account above.</p></div>`}
+      </div>
+    </article>
+  </section>`;
+}
+
+function renderManagedStaffCard(member) {
+  const isSelf = member.public_id === session.public_id;
+  const statusText = member.is_active ? "Active" : "Disabled";
+
+  return `<div class="managed-staff-card ${member.is_active ? "" : "disabled"}">
+    <div class="managed-staff-avatar">${initials(member.full_name)}</div>
+    <div class="managed-staff-main">
+      <div class="managed-staff-title">
+        <strong>${escapeHtml(member.full_name)}</strong>
+        ${member.is_facility_admin ? `<span class="badge badge-blue">Facility admin</span>` : ""}
+        <span class="badge ${member.is_active ? "badge-green" : "badge-gray"}">${statusText}</span>
+      </div>
+      <div class="managed-staff-meta">${escapeHtml(staffRoleLabel(member.role))} · ${escapeHtml(member.public_id)} · @${escapeHtml(member.username)}</div>
+      <div class="managed-staff-contact">${escapeHtml(member.phone || "No phone")} ${member.email ? `· ${escapeHtml(member.email)}` : ""}</div>
+      <div class="managed-staff-last">Last sign-in: ${member.last_login_at ? fmtDate(member.last_login_at, true) : "Not yet"}</div>
+    </div>
+    <div class="managed-staff-actions">
+      <button class="button button-ghost" type="button" data-staff-reset="${member.public_id}">Reset password</button>
+      ${member.role === "doctor" && !isSelf ? `<button class="button button-ghost" type="button" data-staff-admin="${member.public_id}" data-next-admin="${member.is_facility_admin ? "false" : "true"}">${member.is_facility_admin ? "Remove admin" : "Make admin"}</button>` : ""}
+      ${!isSelf ? `<button class="button ${member.is_active ? "button-danger" : "button-secondary"}" type="button" data-staff-status="${member.public_id}" data-next-active="${member.is_active ? "false" : "true"}">${member.is_active ? "Disable" : "Activate"}</button>` : ""}
+    </div>
+  </div>`;
+}
+
+function renderRequiredPasswordChange() {
+  return `<article class="card password-change-card">
+    <div class="password-change-visual">${typeof productionIcon === "function" ? productionIcon("shield") : ""}<h2>Create your private password</h2><p>Your temporary password must be replaced before you can access patient or facility information.</p></div>
+    <form id="requiredPasswordChangeForm" class="card-body">
+      <div class="form-group"><label>Current temporary password</label><input class="input" type="password" name="current_password" autocomplete="current-password" required /></div>
+      <div class="form-group"><label>New password</label><input class="input" type="password" name="new_password" minlength="8" autocomplete="new-password" required /></div>
+      <div class="form-group"><label>Confirm new password</label><input class="input" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required /></div>
+      <button class="button button-primary button-block" type="submit">Save password and continue</button>
+    </form>
+  </article>`;
+}
+
+async function handleFacilityManagement(event) {
+  event.preventDefault();
+  const fd = new FormData(event.currentTarget);
+  await action(async () => {
+    cache.managedFacility = await apiJson(
+      "/facilities/mine",
+      "PATCH",
+      {
+        name: String(fd.get("name") || "").trim(),
+        district: String(fd.get("district") || "").trim() || null,
+      },
+    );
+    cache.facilities = await apiFetch("/facilities");
+    toast("Facility profile updated.");
+  });
+}
+
+async function handleStaffCreate(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const fd = new FormData(form);
+  await action(async () => {
+    await apiJson("/staff", "POST", {
+      full_name: String(fd.get("full_name") || "").trim(),
+      username: String(fd.get("username") || "").trim(),
+      role: String(fd.get("role") || ""),
+      temporary_password: String(fd.get("temporary_password") || ""),
+      phone: String(fd.get("phone") || "").trim() || null,
+      email: String(fd.get("email") || "").trim() || null,
+      professional_registration_number: String(
+        fd.get("professional_registration_number") || ""
+      ).trim() || null,
+      is_facility_admin: fd.get("is_facility_admin") === "on",
+    });
+    cache.staff = await apiFetch("/staff");
+    form.reset();
+    toast("Staff account created. Share the temporary password privately.");
+  });
+}
+
+async function handleRequiredPasswordChange(event) {
+  event.preventDefault();
+  const fd = new FormData(event.currentTarget);
+  const newPassword = String(fd.get("new_password") || "");
+  const confirmation = String(fd.get("confirm_password") || "");
+
+  if (newPassword !== confirmation) {
+    toast("The new passwords do not match.", true);
+    return;
+  }
+
+  await action(async () => {
+    session = await apiJson(
+      "/auth/change-password",
+      "POST",
+      {
+        current_password: String(fd.get("current_password") || ""),
+        new_password: newPassword,
+      },
+    );
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    route = homeRoute(session.role);
+    await loadRouteData();
+    toast("Password changed successfully.");
+  });
+}
+
+const facilityStaffBaseBindEvents = bindEvents;
+bindEvents = function bindFacilityStaffEvents() {
+  facilityStaffBaseBindEvents();
+
+  document
+    .getElementById("facilityManagementForm")
+    ?.addEventListener("submit", handleFacilityManagement);
+
+  document
+    .getElementById("staffCreateForm")
+    ?.addEventListener("submit", handleStaffCreate);
+
+  document
+    .getElementById("requiredPasswordChangeForm")
+    ?.addEventListener("submit", handleRequiredPasswordChange);
+
+  const staffRole = document.getElementById("newStaffRole");
+  const adminChoice = document.getElementById("facilityAdminChoice");
+
+  if (staffRole && adminChoice) {
+    const syncAdminChoice = () => {
+      const doctorSelected = staffRole.value === "doctor";
+      adminChoice.hidden = !doctorSelected;
+      if (!doctorSelected) {
+        const checkbox = adminChoice.querySelector("input");
+        if (checkbox) checkbox.checked = false;
+      }
+    };
+    staffRole.addEventListener("change", syncAdminChoice);
+    syncAdminChoice();
+  }
+
+  document.querySelectorAll("[data-staff-status]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const nextActive = button.dataset.nextActive === "true";
+      const message = nextActive
+        ? "Activate this staff account?"
+        : "Disable this staff account? The user will no longer be able to sign in.";
+
+      if (!window.confirm(message)) return;
+
+      await action(async () => {
+        await apiJson(
+          `/staff/${encodeURIComponent(button.dataset.staffStatus)}/status`,
+          "PATCH",
+          { is_active: nextActive },
+        );
+        cache.staff = await apiFetch("/staff");
+        toast(nextActive ? "Staff account activated." : "Staff account disabled.");
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-staff-reset]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const temporaryPassword = window.prompt(
+        "Enter a temporary password with at least 8 characters:"
+      );
+      if (!temporaryPassword) return;
+
+      await action(async () => {
+        await apiJson(
+          `/staff/${encodeURIComponent(button.dataset.staffReset)}/reset-password`,
+          "POST",
+          { temporary_password: temporaryPassword },
+        );
+        cache.staff = await apiFetch("/staff");
+        toast("Temporary password created. Share it privately.");
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-staff-admin]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const makeAdmin = button.dataset.nextAdmin === "true";
+      const message = makeAdmin
+        ? "Give this doctor facility administrator permission?"
+        : "Remove facility administrator permission from this doctor?";
+
+      if (!window.confirm(message)) return;
+
+      await action(async () => {
+        await apiJson(
+          `/staff/${encodeURIComponent(button.dataset.staffAdmin)}`,
+          "PATCH",
+          { is_facility_admin: makeAdmin },
+        );
+        cache.staff = await apiFetch("/staff");
+        toast(makeAdmin ? "Facility administrator permission granted." : "Facility administrator permission removed.");
+      });
+    });
+  });
+};
+
 
 bootstrap();

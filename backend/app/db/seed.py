@@ -65,6 +65,7 @@ def seed() -> None:
 
         doctor_kim = add_user("D-2001", "dr.kim", "doctor123", "Dr. Kim Phiri", UserRole.DOCTOR, "BEH")
         doctor_kunje = add_user("D-2002", "dr.kunje", "doctor123", "Dr. C. Kunje", UserRole.DOCTOR, "MDH")
+        doctor_kunje.is_facility_admin = True
         nurse_mary = add_user("N-2101", "nurse.mary", "nurse123", "Nurse Mary Zimba", UserRole.NURSE, "MDH")
         add_user("N-2102", "nurse.thoko", "nurse123", "Nurse Thoko Banda", UserRole.NURSE, "BEH")
         pharmacist_linda = add_user("PH-2201", "pharm.linda", "pharm123", "Linda Chirwa", UserRole.PHARMACIST, "MDH")
