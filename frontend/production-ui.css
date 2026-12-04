@@ -1260,3 +1260,123 @@ textarea:focus-visible,
     max-width: none;
   }
 }
+
+
+/* Login page refresh: quiet, clear and role specific. */
+.public-shell:has(> .login-card) {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: #f3f2ed;
+}
+
+.login-card {
+  width: min(100%, 456px);
+  padding: clamp(26px, 5vw, 42px);
+  border: 1px solid #e4e2dc;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 42px rgba(26, 39, 48, .07);
+}
+
+.login-card .back-link {
+  padding: 4px 0;
+  border: 0;
+  color: #53636a;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-card .back-link:hover { color: var(--blue-700); }
+
+.login-card .login-heading {
+  margin: 28px 0 30px;
+  text-align: left;
+}
+
+.login-card .login-heading .brand-mark {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 20px;
+  border: 1px solid #dfe8e3;
+  border-radius: 10px;
+  color: #245b4b;
+  background: #edf4ef;
+  box-shadow: none;
+}
+
+.login-card .login-heading > span {
+  display: inline-block;
+  color: #245b4b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.login-card .login-heading h1 {
+  margin: 9px 0 8px;
+  color: #172b31;
+  font-size: clamp(25px, 4vw, 31px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.login-card .login-heading p {
+  margin: 0;
+  color: #68777a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.login-card form { display: grid; gap: 19px; }
+.login-card .form-group { margin: 0; }
+.login-card .form-group label {
+  display: block;
+  margin-bottom: 7px;
+  color: #34464a;
+  font-size: 13px;
+  font-weight: 650;
+}
+.login-card .input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #d8dfdc;
+  border-radius: 6px;
+  color: #172b31;
+  background: #fff;
+  box-shadow: none;
+}
+.login-card .input:focus {
+  border-color: #4b806c;
+  outline: 3px solid rgba(75, 128, 108, .16);
+}
+.login-card .button-block {
+  min-height: 49px;
+  border-radius: 6px;
+  color: #fff;
+  background: #245b4b;
+  box-shadow: none;
+  font-weight: 650;
+}
+.login-card .button-block:hover { background: #1c4b3d; }
+.login-card .login-helper {
+  margin-top: 22px;
+  border: 1px solid #e5e8e3;
+  border-radius: 6px;
+  color: #64716f;
+  background: #f7f8f5;
+  font-size: 12px;
+}
+.login-card .login-helper code {
+  color: #344d42;
+  font-weight: 650;
+}
+
+@media (max-width: 520px) {
+  .public-shell:has(> .login-card) { padding: 16px; }
+  .login-card { padding: 24px 20px; }
+}
